@@ -1,0 +1,22 @@
+name: windows-test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v2.0 -R "$env:GITHUB_REPOSITORY" -p AXIS-Windows.zip
+          New-Item -ItemType Directory "C:\تجربة" | Out-Null
+          Expand-Archive AXIS-Windows.zip "C:\تجربة"
+      - name: Test
+        run: ./test/smoke.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: result, path: out }
